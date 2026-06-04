@@ -1,0 +1,17 @@
+{
+  "name": "crud-task-manager",
+  "version": "1.0.0",
+  "description": "A simple CRUD Task Manager application",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["crud", "task-manager", "express"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5"
+  }
+}
