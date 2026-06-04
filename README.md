@@ -4,11 +4,14 @@ A simple and beautiful CRUD (Create, Read, Update, Delete) Task Manager built wi
 
 ## Features
 
-- ✅ **Create** new tasks with title and description
+- ✅ **Create** new tasks with title, description, and priority level
 - 📖 **Read** and view all tasks with filtering (All / Active / Completed)
-- ✏️ **Update** task details via modal editor
+- ✏️ **Update** task details and priority via modal editor
 - 🗑️ **Delete** tasks with confirmation
+- 🔍 **Search** tasks in real-time with debounced input
+- 🎯 **Priority Levels** - High, Medium, Low with color-coded badges
 - 📊 Real-time task statistics
+- 🔃 Auto-sort by priority (High → Medium → Low)
 - 🎨 Modern dark theme with animations
 
 ## Tech Stack

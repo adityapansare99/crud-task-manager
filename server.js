@@ -34,16 +34,18 @@ function writeTasks(tasks) {
 
 // CREATE - Add a new task
 app.post('/api/tasks', (req, res) => {
-  const { title, description } = req.body;
+  const { title, description, priority } = req.body;
   if (!title || !title.trim()) {
     return res.status(400).json({ error: 'Title is required' });
   }
 
+  const validPriorities = ['low', 'medium', 'high'];
   const tasks = readTasks();
   const newTask = {
     id: Date.now().toString(),
     title: title.trim(),
     description: description ? description.trim() : '',
+    priority: validPriorities.includes(priority) ? priority : 'medium',
     completed: false,
     createdAt: new Date().toISOString()
   };
@@ -55,7 +57,18 @@ app.post('/api/tasks', (req, res) => {
 
 // READ - Get all tasks
 app.get('/api/tasks', (req, res) => {
-  const tasks = readTasks();
+  let tasks = readTasks();
+
+  // Search filter
+  const { search } = req.query;
+  if (search && search.trim()) {
+    const q = search.toLowerCase();
+    tasks = tasks.filter(t =>
+      t.title.toLowerCase().includes(q) ||
+      t.description.toLowerCase().includes(q)
+    );
+  }
+
   res.json(tasks);
 });
 
@@ -77,10 +90,11 @@ app.put('/api/tasks/:id', (req, res) => {
     return res.status(404).json({ error: 'Task not found' });
   }
 
-  const { title, description, completed } = req.body;
+  const { title, description, completed, priority } = req.body;
   if (title !== undefined) tasks[index].title = title.trim();
   if (description !== undefined) tasks[index].description = description.trim();
   if (completed !== undefined) tasks[index].completed = completed;
+  if (priority !== undefined) tasks[index].priority = priority;
 
   writeTasks(tasks);
   res.json(tasks[index]);

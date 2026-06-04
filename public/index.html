@@ -37,6 +37,14 @@
       </div>
     </header>
 
+    <!-- Search Bar -->
+    <section class="search-section">
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search tasks..." autocomplete="off">
+      </div>
+    </section>
+
     <!-- Add Task Form -->
     <section class="form-section">
       <form id="taskForm" class="task-form">
@@ -46,6 +54,13 @@
           </div>
           <div class="input-group">
             <input type="text" id="taskDescription" placeholder="Add a description (optional)" autocomplete="off">
+          </div>
+          <div class="input-group">
+            <select id="taskPriority" class="priority-select">
+              <option value="low">🟢 Low Priority</option>
+              <option value="medium" selected>🟡 Medium Priority</option>
+              <option value="high">🔴 High Priority</option>
+            </select>
           </div>
           <button type="submit" id="submitBtn" class="btn-add">
             <span class="btn-text">Add Task</span>
@@ -92,6 +107,14 @@
         <div class="input-group">
           <label for="editDescription">Description</label>
           <input type="text" id="editDescription">
+        </div>
+        <div class="input-group">
+          <label for="editPriority">Priority</label>
+          <select id="editPriority" class="priority-select">
+            <option value="low">🟢 Low</option>
+            <option value="medium">🟡 Medium</option>
+            <option value="high">🔴 High</option>
+          </select>
         </div>
         <div class="modal-actions">
           <button type="button" class="btn-cancel" id="btnCancel">Cancel</button>

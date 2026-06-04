@@ -1,5 +1,5 @@
 // ============================================
-// TaskFlow - CRUD App Logic
+// TaskFlow - CRUD App Logic (Enhanced)
 // ============================================
 
 const API_URL = '/api/tasks';
@@ -8,6 +8,7 @@ const API_URL = '/api/tasks';
 const taskForm = document.getElementById('taskForm');
 const taskTitle = document.getElementById('taskTitle');
 const taskDescription = document.getElementById('taskDescription');
+const taskPriority = document.getElementById('taskPriority');
 const taskList = document.getElementById('taskList');
 const emptyState = document.getElementById('emptyState');
 const editModal = document.getElementById('editModal');
@@ -15,15 +16,18 @@ const editForm = document.getElementById('editForm');
 const editTaskId = document.getElementById('editTaskId');
 const editTitle = document.getElementById('editTitle');
 const editDescription = document.getElementById('editDescription');
+const editPriority = document.getElementById('editPriority');
 const modalClose = document.getElementById('modalClose');
 const btnCancel = document.getElementById('btnCancel');
 const totalCount = document.getElementById('totalCount');
 const activeCount = document.getElementById('activeCount');
 const doneCount = document.getElementById('doneCount');
 const filterBtns = document.querySelectorAll('.filter-btn');
+const searchInput = document.getElementById('searchInput');
 
 let currentFilter = 'all';
 let tasks = [];
+let searchDebounceTimer = null;
 
 // ==================== API Functions ====================
 
@@ -34,11 +38,11 @@ async function fetchTasks() {
   updateStats();
 }
 
-async function createTask(title, description) {
+async function createTask(title, description, priority) {
   const res = await fetch(API_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ title, description })
+    body: JSON.stringify({ title, description, priority })
   });
   const newTask = await res.json();
   tasks.push(newTask);
@@ -68,11 +72,33 @@ async function deleteTask(id) {
 
 // ==================== Render Functions ====================
 
+function getPriorityIcon(priority) {
+  const icons = { high: '🔴', medium: '🟡', low: '🟢' };
+  return icons[priority] || icons.medium;
+}
+
 function renderTasks() {
+  const searchQuery = searchInput.value.toLowerCase().trim();
+
   const filtered = tasks.filter(task => {
-    if (currentFilter === 'active') return !task.completed;
-    if (currentFilter === 'completed') return task.completed;
+    // Filter by status
+    if (currentFilter === 'active' && task.completed) return false;
+    if (currentFilter === 'completed' && !task.completed) return false;
+
+    // Filter by search
+    if (searchQuery) {
+      return task.title.toLowerCase().includes(searchQuery) ||
+             task.description.toLowerCase().includes(searchQuery);
+    }
     return true;
+  });
+
+  // Sort: high priority first, then medium, then low
+  const priorityOrder = { high: 0, medium: 1, low: 2 };
+  filtered.sort((a, b) => {
+    const pa = priorityOrder[a.priority] ?? 1;
+    const pb = priorityOrder[b.priority] ?? 1;
+    return pa - pb;
   });
 
   if (filtered.length === 0) {
@@ -90,7 +116,10 @@ function renderTasks() {
       <div class="task-content">
         <div class="task-title">${escapeHtml(task.title)}</div>
         ${task.description ? `<div class="task-desc">${escapeHtml(task.description)}</div>` : ''}
-        <div class="task-date">${formatDate(task.createdAt)}</div>
+        <div class="task-meta">
+          <span class="priority-badge ${task.priority || 'medium'}">${getPriorityIcon(task.priority)} ${(task.priority || 'medium').toUpperCase()}</span>
+          <span class="task-date">${formatDate(task.createdAt)}</span>
+        </div>
       </div>
       <div class="task-actions">
         <button class="btn-action edit" onclick="openEditModal('${task.id}')" title="Edit">✏️</button>
@@ -116,12 +145,22 @@ taskForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const title = taskTitle.value.trim();
   const description = taskDescription.value.trim();
+  const priority = taskPriority.value;
   if (!title) return;
 
-  await createTask(title, description);
+  await createTask(title, description, priority);
   taskTitle.value = '';
   taskDescription.value = '';
+  taskPriority.value = 'medium';
   taskTitle.focus();
+});
+
+// Search with debounce
+searchInput.addEventListener('input', () => {
+  clearTimeout(searchDebounceTimer);
+  searchDebounceTimer = setTimeout(() => {
+    renderTasks();
+  }, 250);
 });
 
 // Toggle Complete
@@ -143,6 +182,7 @@ function openEditModal(id) {
   editTaskId.value = task.id;
   editTitle.value = task.title;
   editDescription.value = task.description || '';
+  editPriority.value = task.priority || 'medium';
   editModal.style.display = 'flex';
   editTitle.focus();
 }
@@ -163,9 +203,10 @@ editForm.addEventListener('submit', async (e) => {
   const id = editTaskId.value;
   const title = editTitle.value.trim();
   const description = editDescription.value.trim();
+  const priority = editPriority.value;
   if (!title) return;
 
-  await updateTask(id, { title, description });
+  await updateTask(id, { title, description, priority });
   closeEditModal();
 });
 
